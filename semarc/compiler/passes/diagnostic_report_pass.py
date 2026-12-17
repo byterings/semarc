@@ -19,7 +19,7 @@ class DiagnosticReportPass:
                 "name": module.name,
                 "version": module.version,
                 "description": module.description,
-                "source_path": str(module.source_path),
+                "source_path": module.source_path.relative_to(Path(__file__).resolve().parents[2]).as_posix(),
                 "dependencies": list(module.dependencies),
                 "requirements": list(module.requirements),
                 "conflicts": list(module.conflicts),

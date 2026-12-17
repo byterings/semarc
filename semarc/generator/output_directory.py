@@ -1,8 +1,6 @@
+import json
 import shutil
 from pathlib import Path
-
-
-SEMARC_MARKERS = ("generator_manifest.json", "architecture_report.json")
 
 
 class OutputDirectoryError(Exception):
@@ -12,8 +10,13 @@ class OutputDirectoryError(Exception):
 class OutputDirectory:
     """Prepares a clean generation directory without deleting foreign files."""
 
-    def prepare(self, output_dir: str | Path, force: bool = False) -> Path:
+    def prepare(self, output_dir: str | Path, force: bool = False, source: Path | None = None) -> Path:
         path = Path(output_dir)
+        resolved = path.resolve()
+        if path.is_symlink() or Path.cwd().is_relative_to(resolved) or Path.home().is_relative_to(resolved):
+            raise OutputDirectoryError(f"Refusing to replace a protected output directory: {path}")
+        if source and (source.absolute().is_relative_to(resolved) or source.resolve().is_relative_to(resolved)):
+            raise OutputDirectoryError(f"Output directory contains the semantic source: {path}")
         if path.exists() and not path.is_dir():
             raise OutputDirectoryError(f"Output path is not a directory: {path}")
 
@@ -32,7 +35,17 @@ class OutputDirectory:
         return path
 
     def is_generated(self, path: Path) -> bool:
-        return any((path / marker).is_file() for marker in SEMARC_MARKERS)
+        manifest = path / "generator_manifest.json"
+        if manifest.is_symlink() or not manifest.is_file():
+            return False
+        try:
+            metadata = json.loads(manifest.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return False
+        return isinstance(metadata, dict) and all(
+            isinstance(metadata.get(key), str) and metadata[key]
+            for key in ("semarc_version", "generator", "project")
+        )
 
     def _clear(self, path: Path) -> None:
         for child in path.iterdir():

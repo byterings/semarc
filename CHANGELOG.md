@@ -10,6 +10,9 @@ language; such changes are listed under **Changed**.
 ## [0.15.0] - 2026-12-17
 
 ### Fixed
+- Reports use portable module paths without exposing the compiler installation directory.
+- Generation protects the source, working directory, home directory and output symlinks even
+  with `--force`. Automatic replacement requires a recognizable generator manifest.
 - `semarc check` reports the selected authentication strategy and route role restrictions.
 
 ### Added

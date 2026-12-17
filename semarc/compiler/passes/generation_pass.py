@@ -29,7 +29,7 @@ class GenerationPass:
             target_definition,
         )
 
-        OutputDirectory().prepare(context.output_dir, force=context.force_output)
+        OutputDirectory().prepare(context.output_dir, force=context.force_output, source=context.source_path)
         generator = TargetGeneratorFactory().create(
             target_definition,
             output_dir=context.output_dir,

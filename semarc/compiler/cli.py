@@ -106,6 +106,9 @@ def init_command(args: argparse.Namespace) -> int:
         print(f"Project name must start with a letter: {args.name}")
         return 1
     path = Path(f"{args.name}.sem")
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        print(f"Refusing to overwrite a symbolic link or non-file: {path}")
+        return 1
     if path.exists() and not args.force:
         print(f"{path} already exists; pass --force to overwrite it")
         return 1
@@ -127,7 +130,7 @@ def init_command(args: argparse.Namespace) -> int:
 
 def build_command(args: argparse.Namespace) -> int:
     source_path = Path(args.semantic_file)
-    if not source_path.exists():
+    if not source_path.is_file():
         print(f"Semantic source file not found: {source_path}")
         return 1
     context = _compile(
@@ -163,7 +166,7 @@ def build_command(args: argparse.Namespace) -> int:
 
 def check_command(args: argparse.Namespace) -> int:
     source_path = Path(args.semantic_file)
-    if not source_path.exists():
+    if not source_path.is_file():
         print(f"Semantic source file not found: {source_path}")
         return 1
     context = _compile(source_path, target_override=args.target, generate=False)
@@ -211,6 +214,9 @@ def targets_command() -> int:
 def _compile(source_path: Path, **options) -> CompilerContext | None:
     try:
         return compile_semantic_file(source_path, **options)
+    except (OSError, UnicodeError) as error:
+        print(f"File error: {error}")
+        return None
     except tuple(COMPILER_ERRORS) as error:
         template = next(message for error_type, message in COMPILER_ERRORS.items() if isinstance(error, error_type))
         print(template.format(error=error))

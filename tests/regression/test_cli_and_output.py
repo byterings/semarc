@@ -52,6 +52,33 @@ class OutputDirectoryTests(unittest.TestCase):
                 OutputDirectory().prepare(output)
             self.assertTrue(keep.exists())
 
+    def test_unrelated_report_and_invalid_manifest_do_not_authorize_deletion(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            output = Path(tmpdir)
+            report = output / "architecture_report.json"
+            report.write_text("{}", encoding="utf-8")
+            for content in ["{}", "null", "broken"]:
+                (output / "generator_manifest.json").write_text(content, encoding="utf-8")
+                with self.assertRaises(OutputDirectoryError):
+                    OutputDirectory().prepare(output)
+                self.assertTrue(report.exists())
+
+    def test_force_refuses_output_symlink(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            target = root / "data"
+            target.mkdir()
+            keep = target / "notes"
+            keep.touch()
+            link = root / "out"
+            try:
+                link.symlink_to(target, target_is_directory=True)
+            except OSError as error:
+                self.skipTest(str(error))
+            with self.assertRaises(OutputDirectoryError):
+                OutputDirectory().prepare(link, force=True)
+            self.assertTrue(keep.exists())
+
     def test_force_replaces_foreign_directory(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             output = Path(tmpdir) / "existing"
@@ -181,6 +208,27 @@ class SemarcCommandTests(unittest.TestCase):
             second = self.run_cli("init", "app", cwd=tmpdir)
             self.assertEqual(second.returncode, 1)
             self.assertIn("already exists", second.stdout)
+
+    def test_force_cannot_clear_source_or_working_directory(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            source = root / "specs" / "app.sem"
+            source.parent.mkdir()
+            source.write_text(SOURCE, encoding="utf-8")
+            for output in [source.parent, root]:
+                result = self.run_cli("build", str(source), "--output", str(output), "--force", cwd=tmpdir)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("[Output Error]", result.stdout)
+                self.assertEqual(source.read_text(encoding="utf-8"), SOURCE)
+
+    def test_module_paths_are_package_relative(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            result = self.run_cli("build", str(ROOT / "tests/fixtures/edge_session.sem"), cwd=tmpdir)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads((Path(tmpdir) / "output/architecture_report.json").read_text(encoding="utf-8"))
+            paths = [item["source_path"] for item in report["modules"]]
+            self.assertIn("stdlib/auth/roles/module.yaml", paths)
+            self.assertTrue(all(path.startswith("stdlib/") for path in paths))
 
     def test_build_generates_like_main(self):
         with tempfile.TemporaryDirectory() as tmpdir:
