@@ -270,5 +270,5 @@ Free-form instructions are rejected:
 Create a blog API with users and posts
 ```
 
-Not yet expressible: many-to-many relations without an explicit join model, and roles and
-permissions.
+Many-to-many relationships require an explicit join model. `ROLE` restricts a route to
+named roles. Fine-grained permission policies are outside the current language.

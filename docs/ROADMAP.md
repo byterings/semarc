@@ -1,6 +1,6 @@
 # Roadmap
 
-SEMARC is a prototype moving toward a well-specified semantic backend compiler.
+SEMARC is a beta semantic backend compiler. Earlier milestones describe the behaviour at the time.
 
 ## v0.1: Semantic Parsing and Backend Generation
 
@@ -198,7 +198,7 @@ Status: complete.
 
 ## v0.14.0: Runnable Projects
 
-Status: current.
+Status: complete.
 
 - language: field modifiers `UNIQUE` / `OPTIONAL`, route path parameters, `PUBLIC` /
   `PROTECTED` access, `VALIDATE MIN n` / `MAX n`, model-scoped validation
@@ -220,20 +220,23 @@ Status: current.
 - OpenAPI 3.1 document and Swagger UI on every target
 - `semarc` command (`build`, `check`, `targets`, `version`) and GitHub Actions CI
 
-## v0.15.0: Language Depth
+## v0.15.0: Public beta
 
-Status: planned.
+Status: current development milestone. See [the changelog](../CHANGELOG.md) for release details.
 
-- roles and permissions as stdlib modules
-- explicit many-to-many relations
-- range filters and text search on list routes
+- Wheel and source distribution, CLI starters, environment checks and module discovery
+- JWT refresh and revocation, session cookies with CSRF protection and route roles
+- Password reset, email verification and Google and GitHub OAuth
+- Trusted proxies and shared Redis rate limiting
+- DECIMAL, INDEX, DEFAULT, VALIDATE IN and consistent PUT replacement
+- Cross-platform compiler tests, generated test suites and live database scenarios
 
-## v0.15.x: Packaging
+## Remaining language and runtime work
 
-Status: planned.
-
-- move the compiler under a `semarc/` package namespace so it can ship as a regular wheel
-  (today the `semarc` command needs an editable install)
+- Fine-grained permissions beyond roles
+- Explicit many-to-many relationships
+- Range filters and text search
+- Payment, audit, SMS and storage implementations for metadata-only modules
 
 ## v0.16.0: Community Target Architecture
 

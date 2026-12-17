@@ -1,9 +1,10 @@
 # SEMARC
 
-SEMARC is a Semantic Architecture Compiler.
+SEMARC is a Semantic Architecture Compiler. The 0.15.0 beta generates backend foundations
+that developers own and extend. Review generated code and deployment settings before going live.
 
 It compiles a strict, declarative architecture specification into a runnable backend project:
-database-backed CRUD APIs, JWT authentication, request validation, migrations, Docker
+database-backed CRUD APIs, JWT or session authentication, request validation, migrations, Docker
 configuration and a test suite, for PHP, FastAPI or NestJS.
 
 ```text
@@ -116,11 +117,16 @@ Free-form natural language is not supported. The full grammar is in
 SEMARC needs Python 3.11 or newer. Generated projects need Docker, or the target's own
 toolchain (PHP 8.1+, Python 3.11+ or Node.js 22+).
 
+From a source checkout, run `pipx install .` or `python -m pip install .` in a virtual environment.
+For development use `python -m pip install -e .`.
+
+Once the release is on PyPI, install it with
+
 ```bash
 pipx install semarc            # or: pip install semarc
 ```
 
-From a source checkout: `pip install -e .`
+Run `semarc doctor` to check the installation or `semarc doctor --docker` to check Compose and the Docker daemon too.
 
 ## Quick start
 
@@ -139,16 +145,27 @@ Starters: `blank`, `blog`, `shop`. See [docs/GETTING_STARTED.md](docs/GETTING_ST
 semarc init NAME [--starter blank|blog|shop] [--target T] [--database D]
 semarc build app.sem [--target php|fastapi|nestjs] [--output DIR] [--force] [--debug]
 semarc check app.sem [--target T]       # validate, print routes and diagnostics, write nothing
-semarc targets                          # list targets
+semarc doctor [--docker]
+semarc modules                         # runtime effects and metadata-only modules
+semarc profiles                        # direct module selections and inheritance
+semarc targets
 semarc version
 ```
 
 `python -m semarc` works the same way, and `python3 main.py app.sem` in a checkout equals
 `semarc build`.
 
-SEMARC only clears an output directory it generated earlier. Use `--force` to replace
-any other non-empty directory. Generation stops before writing files if validation or
-the architecture diagnostics report errors.
+**Regeneration replaces files.** A directory with a recognized generator manifest is
+cleared on rebuild, including manual edits. Generate into a fresh directory to compare
+changes. Other non-empty directories require `--force`. The source directory, working
+directory, home directory, their ancestors and output symlinks are protected.
+
+Compose binds to loopback by default. The sample signing key and database credentials are
+public development defaults. Replace them before exposing the service. Set `APP_BIND` only
+when the API should listen beyond loopback. Keep Mailpit for local testing.
+
+Use `semarc modules` before selecting integrations. For example, `payment.razorpay`
+checks dependencies and requires MySQL. You supply the payment implementation.
 
 ## Pipeline
 

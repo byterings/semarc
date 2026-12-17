@@ -23,7 +23,8 @@ language; such changes are listed under **Changed**.
 - `semarc init` with `blank`, `blog` and `shop` starters; `docs/GETTING_STARTED.md`.
 - Release workflow publishing to PyPI through trusted publishing; `docs/RELEASING.md`.
 - CI runs the compiler tests on Linux, macOS and Windows with Python 3.11 and 3.13 and
-  smoke-tests the installed wheel.
+  smoke-tests the installed wheel. Tags also require generated tests and the full HTTP
+  database matrix before publication.
 - `scripts/project_tests.py` runs each generated project's own test suite in Docker.
 - Roles: `USE auth.roles` and `ROUTE ... ROLE admin editor`, a managed `role` field,
   `BOOTSTRAP_ADMIN_EMAIL`, `PUT /users/{id}/role`, and admin access to records owned by others.

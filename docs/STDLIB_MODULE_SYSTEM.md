@@ -1,8 +1,8 @@
 # Stdlib Module System
 
-SEMARC stdlib modules are metadata-only semantic extension points.
-
-Current version: v0.5.0 foundation.
+Run `semarc modules` to list bundled modules. The resource planner uses resolved modules
+to plan authentication features and Redis rate limits. See the
+[language reference](SEMANTIC_LANGUAGE_SPEC.md) for supported effects.
 
 The stdlib module system discovers module metadata, validates `USE` declarations,
 resolves module dependencies (v0.6.0) and validates `requires` / `conflicts` constraints
@@ -52,7 +52,9 @@ Fields:
 
 - `name`: semantic module name used by `USE`
 - `version`: metadata version string
-- `description`: human-readable module description
+- `description` gives a human-readable summary
+- `runtime` optionally describes the effect shown by `semarc modules`. This field is
+  informational. It cannot activate a feature.
 - `depends`: optional list of module dependencies
 
 Dependency example:
@@ -152,15 +154,7 @@ and `payment.razorpay` depends on `notification.email` and `audit.standard`,
 the report contains all three modules and lists the dependency-only modules in
 `resolved_through_dependencies`.
 
-## Non-Goals
+## Limits
 
-The v0.5.0 foundation does not implement:
-
-- module constraints
-- module inheritance
-- module composition
-- version resolution
-- remote repositories
-- package marketplace
-- generator integration
-- code generation from modules
+Module version resolution, remote repositories and loading executable generator plugins
+are outside the current implementation. Profiles compose local module selections.

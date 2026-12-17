@@ -1,10 +1,13 @@
-# SEMARC Standard Library Foundation
+# SEMARC standard library
 
-This directory is reserved for future semantic packages.
+Run `semarc modules` for the runtime effect of each bundled module and
+`semarc profiles` for profile selections. Use `AUTH JWT` or `AUTH SESSION` to
+select an account strategy. The resource planner applies optional roles, account
+recovery, verification, OAuth and Redis rate limiting to that strategy.
 
-Packages must remain outside the core language. Future domains such as payment,
-reporting, search, notifications, caching, storage, and auditing should be
-modeled as packages or profiles instead of new core keywords.
+The compiler resolves dependencies, requirements and conflicts for all registered
+modules. Payment, SMS, local storage and audit entries currently provide metadata.
+Adding a module definition alone does not implement a new runtime feature.
 
-Current status: `module.yaml` files are discovered and resolved for `USE` with their
-dependencies, requirements and conflicts. Modules do not generate code yet.
+See the [module schema](../../docs/STDLIB_MODULE_SYSTEM.md) and
+[language reference](../../docs/SEMANTIC_LANGUAGE_SPEC.md).

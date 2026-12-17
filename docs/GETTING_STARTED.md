@@ -7,8 +7,11 @@ From nothing to a running, documented API in about five minutes.
 You need Python 3.11+ for SEMARC and Docker to run the generated project.
 
 ```bash
-pipx install semarc      # or: pip install semarc
+pipx install .          # from a checkout, or pipx install semarc after publication
 semarc version
+semarc doctor --docker
+semarc modules
+semarc profiles
 ```
 
 ## 2. Write a specification
@@ -19,7 +22,7 @@ Start from a starter instead of a blank file:
 semarc init bookshop --starter shop --target fastapi --database postgresql
 ```
 
-This writes `bookshop.sem`. Open it: every line is a declaration.
+Open `bookshop.sem`. Here is a shorter, runnable version of the shop starter.
 
 ```text
 PROJECT Bookshop
@@ -27,11 +30,20 @@ TARGET FASTAPI
 DATABASE POSTGRESQL
 AUTH JWT
 
+MODEL User
+    name STRING
+    email STRING UNIQUE
+    password STRING
+
 MODEL Product
     name STRING
     sku STRING UNIQUE
     price_cents INTEGER
     active BOOLEAN OPTIONAL
+
+MODEL Order
+    status STRING
+    total_cents INTEGER
 
 RELATION User HAS_MANY Order
 RELATION Product HAS_MANY Order
@@ -73,6 +85,11 @@ cd bookshop
 docker compose up --build
 ```
 
+The generated Compose stack is for local development. Keep the loopback binding and
+replace the public example signing key and database credentials before deployment.
+Rebuilding a generated directory clears its contents. Keep manual edits in version
+control and generate into a separate directory for comparisons.
+
 Open http://localhost:8000/docs for interactive documentation (NestJS projects use port 3000).
 If the port is taken, run `APP_PORT=8080 docker compose up --build`.
 
@@ -81,7 +98,8 @@ If the port is taken, run `APP_PORT=8080 docker compose up --build`.
 ```bash
 curl -X POST localhost:8000/register -H 'Content-Type: application/json' \
   -d '{"name": "Ada", "email": "ada@example.com", "password": "correct-horse"}'
-# copy data.access_token from the response
+# Set TOKEN to data.access_token from the response
+TOKEN='paste-the-returned-access-token-here'
 curl -X POST localhost:8000/products -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"name": "SEMARC in Action", "sku": "BOOK-1", "price_cents": 2900}'
 curl 'localhost:8000/products?sort=-price_cents'
