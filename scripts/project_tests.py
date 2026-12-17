@@ -40,12 +40,12 @@ RUNNERS = {
 }
 
 
-def run(source: Path, target: str, workdir: Path, verbose: bool) -> tuple[bool | None, str]:
+def run(source: Path, target: str, workdir: Path, verbose: bool) -> tuple[bool, str]:
     output = workdir / f"{source.stem}-{target}"
     try:
         compile_semantic_file(source, target_override=target, output_dir=str(output), force_output=True)
     except SemanticValidationError as error:
-        return None, str(error).replace("[Semantic Error]", "").strip().splitlines()[0]
+        return False, str(error).replace("[Semantic Error]", "").strip().splitlines()[0]
 
     image, command, environment = RUNNERS[target]
     (CACHE / "pip").mkdir(parents=True, exist_ok=True)
@@ -81,9 +81,9 @@ def main() -> int:
             for target in args.targets:
                 ok, log = run(source.resolve(), target, workdir, args.verbose)
                 results.append(ok)
-                label = {True: "PASS", False: "FAIL", None: "SKIP"}[ok]
-                print(f"{label} {source.stem} / {target}" + (f": {log}" if ok is None else ""), flush=True)
-                if log and ok is not None:
+                label = "PASS" if ok else "FAIL"
+                print(f"{label} {source.stem} / {target}", flush=True)
+                if log:
                     print(log)
     finally:
         if args.keep:
@@ -92,7 +92,7 @@ def main() -> int:
             shutil.rmtree(workdir, ignore_errors=True)
 
     failed = results.count(False)
-    print(f"\nProject tests: {results.count(True)} passed, {failed} failed, {results.count(None)} not applicable")
+    print(f"\nProject tests: {results.count(True)} passed, {failed} failed")
     return 1 if failed else 0
 
 

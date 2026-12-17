@@ -4,7 +4,13 @@ on:
   push:
     tags: ["v*"]
 
+permissions:
+  contents: read
+
 jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
   build:
     name: Build and verify distributions
     runs-on: ubuntu-24.04
@@ -17,18 +23,23 @@ jobs:
         run: |
           version=$(python -c "from semarc.compiler.version import SEMARC_VERSION; print(SEMARC_VERSION)")
           test "v$version" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME does not match version $version"; exit 1; }
-      - name: Validate release
-        run: |
-          pip install openapi-spec-validator==0.9.0
-          python3 scripts/validate_release.py
       - name: Build sdist and wheel
         run: |
-          pip install build
+          pip install build twine
           python -m build --outdir dist .
+          python -m twine check --strict dist/*
       - name: Smoke test the wheel
         run: |
           python -m venv /tmp/smoke && /tmp/smoke/bin/pip install dist/*.whl
-          cd "$RUNNER_TEMP" && /tmp/smoke/bin/semarc init demo && /tmp/smoke/bin/semarc build demo.sem --output demo
+          cd "$RUNNER_TEMP"
+          export PATH="/tmp/smoke/bin:$PATH"
+          test "v$(semarc version | cut -d ' ' -f 2)" = "$GITHUB_REF_NAME"
+          semarc doctor
+          semarc init demo --starter blog
+          semarc check demo.sem
+          for target in php fastapi nestjs; do
+            semarc build demo.sem --target "$target" --output "demo-$target"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: dist
@@ -36,7 +47,7 @@ jobs:
 
   publish:
     name: Publish to PyPI
-    needs: build
+    needs: [verify, build]
     runs-on: ubuntu-24.04
     environment: pypi
     permissions:

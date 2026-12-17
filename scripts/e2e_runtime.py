@@ -21,6 +21,7 @@ test suite because it builds images and downloads dependencies.
 import argparse
 import json
 import re
+import secrets
 import shutil
 import socket
 import subprocess
@@ -42,6 +43,7 @@ DATABASES = {"sqlite": "SQLITE", "mysql": "MYSQL", "postgresql": "POSTGRESQL"}
 MISSING = object()
 MOCK_IMAGE = "python:3.12-slim"
 MOCK_PORT = 9000
+TEST_SECRET = secrets.token_hex(32)
 
 
 class ScenarioFailure(AssertionError):
@@ -204,6 +206,8 @@ def compose(
         env={
             **_base_env(),
             "APP_PORT": str(port),
+            "APP_BIND": "127.0.0.1",
+            "JWT_SECRET": TEST_SECRET,
             "MAIL_UI_PORT": str(mail_port or free_port()),
             "BOOTSTRAP_ADMIN_EMAIL": "admin@example.com",
             **(extra_env or {}),
@@ -261,7 +265,9 @@ def run_case(source_path: Path, target: str, database: str, keep: bool, verbose:
         compile_semantic_file(source_copy, target_override=target, output_dir=str(output_dir), force_output=True)
     except SemanticValidationError as error:
         reason = str(error).replace("[Semantic Error]", "").strip().splitlines()[0]
-        return None, f"{label}: not applicable ({reason})"
+        if reason.startswith("SEM7001 ") and " requires database." in reason:
+            return None, f"{label}: not applicable ({reason})"
+        return False, f"{label}: {reason}"
     scenario_file = next(path for path in [output_dir / "tests" / "api_scenario.json", output_dir / "test" / "api_scenario.json"] if path.exists())
     scenario = json.loads(scenario_file.read_text(encoding="utf-8"))
 
@@ -295,7 +301,7 @@ def run_case(source_path: Path, target: str, database: str, keep: bool, verbose:
         if not keep:
             if mock:
                 subprocess.run(["docker", "rm", "-f", mock], capture_output=True, check=False)
-            compose(output_dir, name, port, "down", "-v", "--remove-orphans", capture=True)
+            compose(output_dir, name, port, "down", "--timeout", "2", "-v", "--remove-orphans", capture=True)
 
 
 def main() -> int:

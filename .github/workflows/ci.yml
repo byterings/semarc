@@ -4,6 +4,8 @@ on:
   push:
     branches: [master, dev]
   pull_request:
+  workflow_call:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -51,6 +53,9 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/smoke" && cd "$RUNNER_TEMP/smoke"
           semarc version
+          semarc doctor
+          semarc modules
+          semarc profiles
           semarc init demo --starter blog
           semarc check demo.sem
           semarc build demo.sem --target nestjs --output demo
@@ -60,7 +65,7 @@ jobs:
     name: Runtime (${{ matrix.target }})
     needs: validate
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -70,9 +75,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Generated projects pass their API scenario over HTTP
-        run: >
-          python3 scripts/e2e_runtime.py
-          examples/blog_api.sem tests/fixtures/edge_public.sem
-          --targets ${{ matrix.target }}
-          --databases sqlite postgresql
+      - name: Run generated test suites
+        run: python3 scripts/project_tests.py examples/*.sem tests/fixtures/*.sem --targets ${{ matrix.target }}
+      - name: Check API scenarios over HTTP
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            python3 scripts/e2e_runtime.py examples/*.sem tests/fixtures/*.sem --targets ${{ matrix.target }}
+          else
+            python3 scripts/e2e_runtime.py examples/blog_api.sem --targets ${{ matrix.target }}
+            python3 scripts/e2e_runtime.py tests/fixtures/*.sem --targets ${{ matrix.target }} --databases sqlite
+          fi
