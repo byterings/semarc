@@ -7,6 +7,8 @@ language; such changes are listed under **Changed**.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-17
+
 ### Added
 - MIT license, security policy, code of conduct, issue and pull request templates.
 - Installable package: `pip install semarc` / `pipx install semarc`, `python -m semarc`.

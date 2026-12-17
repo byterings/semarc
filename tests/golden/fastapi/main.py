@@ -16,7 +16,7 @@ from routers.user import router as user_router
 PROJECT = {
     "project": 'GoldenAPI',
     "target": 'FASTAPI',
-    "semarc_version": '0.14.0',
+    "semarc_version": '0.15.0',
     "models": ['User'],
     "routes": ['GET /', 'GET /health', 'GET /routes', 'GET /openapi.json', 'GET /docs', 'POST /login', 'GET /users', 'POST /register', 'GET /me', 'POST /token/refresh', 'POST /logout', 'POST /me/password'],
 }
