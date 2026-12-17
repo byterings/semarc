@@ -22,7 +22,7 @@ from semarc.generator.project_files import ProjectFileWriter
 from semarc.generator.utils.api_scenario import ApiScenarioBuilder
 from semarc.generator.utils.openapi import OpenApiBuilder, swagger_html
 from semarc.generator.utils.inflector import kebab_case
-from semarc.generator.utils.project_runtime import database_settings, docker_compose, env_example, readme
+from semarc.generator.utils.project_runtime import DOCKER_IGNORE, database_settings, docker_compose, env_example, readme
 from semarc.generator.utils.resource_views import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, mail_enabled, redis_enabled
 from semarc.generator.utils.template_engine import TemplateEngine
 
@@ -235,6 +235,7 @@ class NestJSGenerator:
         self._write("storage/.gitignore", "*\n!.gitignore\n", "storage gitignore")
         self._write(".gitignore", ".env\nnode_modules/\ndist/\nstorage/*.sqlite\n", "gitignore")
         self._write(".env.example", env_example(ir), "env example")
+        self._write(".dockerignore", DOCKER_IGNORE, "docker ignore")
         self._render("Dockerfile", "Dockerfile.tpl")
         self._write("docker-compose.yml", docker_compose(ir, PORT), "docker compose")
         self._write(

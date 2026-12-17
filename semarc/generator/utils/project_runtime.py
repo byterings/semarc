@@ -11,6 +11,18 @@ from semarc.generator.utils.resource_views import database_engine, mail_enabled,
 MAILPIT_IMAGE = "axllent/mailpit:v1.32.0"
 REDIS_IMAGE = "redis:7.4.2-alpine"
 
+DOCKER_IGNORE = """**/.env
+**/.env.*
+**/.git
+**/.venv
+**/__pycache__
+**/node_modules
+**/dist
+**/*.sqlite*
+**/*.db
+storage/
+"""
+
 DEV_JWT_SECRET = "change-me-to-a-long-random-secret-value"
 
 DATABASES = {
@@ -137,7 +149,7 @@ def docker_compose(ir: dict, port: int, web_server: dict | None = None) -> str:
             "  web:",
             f"    image: {web_server['image']}",
             "    ports:",
-            f'      - "${{APP_PORT:-{port}}}:{port}"',
+            f'      - "${{APP_BIND:-127.0.0.1}}:${{APP_PORT:-{port}}}:{port}"',
             "    volumes:",
             f"      - ./{web_server['config']}:{web_server['mount']}:ro",
             "    depends_on:",
@@ -160,7 +172,7 @@ def docker_compose(ir: dict, port: int, web_server: dict | None = None) -> str:
             "  mailpit:",
             f"    image: {MAILPIT_IMAGE}",
             "    ports:",
-            '      - "${MAIL_UI_PORT:-8025}:8025"',
+            '      - "127.0.0.1:${MAIL_UI_PORT:-8025}:8025"',
         ]
     if engine == "SQLITE":
         lines += ["", "volumes:", "  app-storage:", ""]
@@ -175,7 +187,7 @@ def _app_service(ir: dict, port: int, engine: str, publish_port: bool) -> list[s
     settings = DATABASES[engine]
     lines = ["  app:", "    build: ."]
     if publish_port:
-        lines += ["    ports:", f'      - "${{APP_PORT:-{port}}}:{port}"']
+        lines += ["    ports:", f'      - "${{APP_BIND:-127.0.0.1}}:${{APP_PORT:-{port}}}:{port}"']
     lines += [
         "    environment:",
         f"      APP_NAME: {ir['project']}",
@@ -275,6 +287,10 @@ def readme(
         "docker compose up --build",
         "```",
         "",
+        "Compose binds the API to 127.0.0.1. Set APP_BIND explicitly to change the bind address.",
+        "These defaults are for local development. Replace database credentials before deployment.",
+        *(["Set a private JWT_SECRET in the environment before sharing the API. The example key is public."]
+          if ir.get("auth") else []),
         "The container applies migrations on start and serves the API on the port shown above.",
         "",
         "## Tests",

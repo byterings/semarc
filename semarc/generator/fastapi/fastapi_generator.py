@@ -7,7 +7,7 @@ from semarc.generator.fastapi.migration_code import migration_code, migration_fi
 from semarc.generator.project_files import ProjectFileWriter
 from semarc.generator.utils.api_scenario import ApiScenarioBuilder
 from semarc.generator.utils.openapi import OpenApiBuilder
-from semarc.generator.utils.project_runtime import database_settings, docker_compose, env_example, readme
+from semarc.generator.utils.project_runtime import DOCKER_IGNORE, database_settings, docker_compose, env_example, readme
 from semarc.generator.utils.resource_views import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, model_by_name, redis_enabled
 from semarc.generator.utils.template_engine import TemplateEngine
 
@@ -166,6 +166,7 @@ class FastApiGenerator:
         self._write("storage/.gitignore", "*\n!.gitignore\n", "storage gitignore")
         self._write(".gitignore", ".env\n__pycache__/\n.pytest_cache/\n.venv/\nstorage/*.sqlite\n", "gitignore")
         self._write(".env.example", env_example(ir), "env example")
+        self._write(".dockerignore", DOCKER_IGNORE, "docker ignore")
         self._render("Dockerfile", "Dockerfile.tpl")
         self._write("docker-compose.yml", docker_compose(ir, PORT), "docker compose")
         self._write(

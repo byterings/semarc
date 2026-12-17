@@ -4,7 +4,7 @@ from semarc.generator.php.base import PHP_HEADER, PhpFileWriter
 from semarc.generator.php.php_syntax import php_literal
 from semarc.generator.utils.api_scenario import ApiScenarioBuilder
 from semarc.generator.utils.openapi import OpenApiBuilder, swagger_html
-from semarc.generator.utils.project_runtime import database_settings, docker_compose, env_example, readme
+from semarc.generator.utils.project_runtime import DOCKER_IGNORE, database_settings, docker_compose, env_example, readme
 
 PORT = 8000
 WEB_SERVER = {"image": "nginx:1.28-alpine", "config": "docker/nginx.conf", "mount": "/etc/nginx/conf.d/default.conf"}
@@ -37,6 +37,7 @@ class ProjectGenerator:
         self.writer.write("storage/.gitignore", "*\n!.gitignore\n", "storage gitignore")
         self.writer.write(".gitignore", ".env\nstorage/*.sqlite\n", "gitignore")
         self.writer.write(".env.example", env_example(ir), "env example")
+        self.writer.write(".dockerignore", DOCKER_IGNORE, "docker ignore")
         self.writer.render("Dockerfile", "project/Dockerfile.tpl")
         self.writer.render("docker/nginx.conf", "project/nginx.conf.tpl")
         self.writer.write("docker-compose.yml", docker_compose(ir, PORT, WEB_SERVER), "docker compose")

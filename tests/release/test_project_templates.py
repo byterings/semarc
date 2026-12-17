@@ -52,6 +52,12 @@ class ProjectTemplateFoundationTests(unittest.TestCase):
                 self.assertTrue((output_dir / "docker-compose.yml").exists())
                 self.assertTrue((output_dir / "generator_manifest.json").exists())
 
+                ignored = (output_dir / ".dockerignore").read_text(encoding="utf-8").splitlines()
+                for pattern in ["**/.env", "**/.git", "**/node_modules", "storage/"]:
+                    self.assertIn(pattern, ignored)
+                compose = (output_dir / "docker-compose.yml").read_text(encoding="utf-8")
+                self.assertIn("${APP_BIND:-127.0.0.1}:${APP_PORT:-", compose)
+
                 manifest = json.loads((output_dir / "generator_manifest.json").read_text(encoding="utf-8"))
                 self.assertEqual(manifest["generator"], target)
                 self.assertEqual(manifest["semarc_version"], SEMARC_VERSION)

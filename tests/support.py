@@ -70,7 +70,7 @@ def compile_file(source_path: Path, output_dir: Path, target: str, generate: boo
 
 def generated_code_files(output_dir: Path) -> list[Path]:
     suffixes = {".php", ".py", ".sql", ".ts", ".json", ".md", ".txt", ".yml", ".example"}
-    names = {"Dockerfile", ".htaccess"}
+    names = {"Dockerfile", ".htaccess", ".dockerignore"}
     return sorted(
         path
         for path in output_dir.rglob("*")

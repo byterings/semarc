@@ -47,6 +47,9 @@ language; such changes are listed under **Changed**.
   deterministic OAuth provider for `scripts/e2e_runtime.py`.
 
 ### Changed
+- Generated Compose projects bind API and Mailpit ports to loopback by default. Set
+  `APP_BIND` to change the API bind address. Docker builds exclude local settings,
+  database files, Git metadata and installed dependencies.
 - `PUT` replaces records the same way on every target: left-out `OPTIONAL` fields become
   `null` and left-out fields with a `DEFAULT` get the default (FastAPI used to clear
   defaulted fields, PHP and NestJS kept left-out optional fields).
