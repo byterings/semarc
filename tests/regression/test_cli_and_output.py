@@ -114,6 +114,36 @@ class SemarcCommandTests(unittest.TestCase):
         result = self.run_cli("targets")
         self.assertEqual([line.split()[0] for line in result.stdout.splitlines()], ["fastapi", "nestjs", "php"])
 
+    def test_check_reports_session_and_role_restrictions(self):
+        result = self.run_cli("check", str(ROOT / "tests/fixtures/edge_session.sem"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Auth: SESSION on model User", result.stdout)
+        self.assertIn("(roles: admin)", result.stdout)
+
+    def test_modules_distinguishes_runtime_from_metadata(self):
+        result = self.run_cli("modules")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertRegex(result.stdout, r"payment\.razorpay\s+Metadata only")
+        self.assertRegex(result.stdout, r"auth\.roles\s+Route roles")
+        self.assertIn("AUTH SESSION", result.stdout)
+
+    def test_profiles_shows_inheritance(self):
+        result = self.run_cli("profiles")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("extends ECOMMERCE", result.stdout)
+
+    def test_doctor_checks_installation_without_docker(self):
+        result = self.run_cli("doctor")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("3 targets", result.stdout)
+
+    def test_doctor_requires_docker_only_when_requested(self):
+        from unittest.mock import patch
+        from semarc.compiler.doctor import doctor
+
+        with patch("semarc.compiler.doctor.shutil.which", return_value=None), patch("builtins.print"):
+            self.assertEqual(doctor(require_docker=True), 1)
+
     def test_check_prints_planned_api_without_generating(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             source = Path(tmpdir) / "app.sem"

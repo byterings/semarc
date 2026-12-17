@@ -14,3 +14,4 @@ class ModuleDefinition:
     dependencies: list[str] = field(default_factory=list)
     requirements: list[str] = field(default_factory=list)
     conflicts: list[str] = field(default_factory=list)
+    runtime: str = ""

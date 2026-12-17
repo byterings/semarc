@@ -9,7 +9,12 @@ language; such changes are listed under **Changed**.
 
 ## [0.15.0] - 2026-12-17
 
+### Fixed
+- `semarc check` reports the selected authentication strategy and route role restrictions.
+
 ### Added
+- `semarc doctor` checks installed resources, with optional `--docker` checks.
+- `semarc modules` lists runtime effects and metadata-only modules. `semarc profiles` lists profile selections.
 - MIT license, security policy, code of conduct, issue and pull request templates.
 - Installable package: `pip install semarc` / `pipx install semarc`, `python -m semarc`.
 - `semarc init` with `blank`, `blog` and `shop` starters; `docs/GETTING_STARTED.md`.

@@ -3,3 +3,4 @@ version: 1.0
 description: JWT authentication module
 conflicts:
 * auth.session
+runtime: Select with AUTH JWT (bearer tokens)

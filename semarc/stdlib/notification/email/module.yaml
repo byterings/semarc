@@ -3,3 +3,4 @@ version: 1.0
 description: Email notification metadata module
 depends:
 * audit.standard
+runtime: Mail transport for account workflows only

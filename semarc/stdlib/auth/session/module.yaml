@@ -3,3 +3,4 @@ version: 1.0
 description: Session authentication module
 conflicts:
 * auth.jwt
+runtime: Select with AUTH SESSION (cookie and CSRF)

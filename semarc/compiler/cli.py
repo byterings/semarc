@@ -3,6 +3,9 @@
     semarc init NAME [--starter blank|blog|shop] [--target T] [--database D]
     semarc build app.sem [--target T] [--output DIR] [--force] [--debug]
     semarc check app.sem [--target T]
+    semarc doctor [--docker]
+    semarc modules
+    semarc profiles
     semarc targets
     semarc version
 
@@ -53,6 +56,10 @@ def main(argv: list[str] | None = None) -> int:
     check.add_argument("semantic_file", help="Path to the .sem source file")
     check.add_argument("--target", help="Override semantic TARGET for this run")
 
+    doctor = commands.add_parser("doctor", help="Check the installed compiler and optional runtime tools")
+    doctor.add_argument("--docker", action="store_true", help="Require Docker Compose and a reachable daemon")
+    commands.add_parser("modules", help="List bundled modules and their runtime effects")
+    commands.add_parser("profiles", help="List bundled profiles and their direct module selections")
     commands.add_parser("targets", help="List available targets")
     commands.add_parser("version", help="Print the SEMARC version")
 
@@ -63,6 +70,23 @@ def main(argv: list[str] | None = None) -> int:
         return build_command(args)
     if args.command == "check":
         return check_command(args)
+    if args.command == "doctor":
+        from semarc.compiler.doctor import doctor
+
+        return doctor(args.docker)
+    if args.command == "modules":
+        from semarc.architecture.stdlib import StdlibLoader
+
+        for module in sorted(StdlibLoader().load_all(), key=lambda item: item.name):
+            print(f"{module.name:<26}{module.runtime or 'Metadata only'}")
+        return 0
+    if args.command == "profiles":
+        from semarc.architecture.profiles.loader import ProfileLoader
+
+        for profile in ProfileLoader().load_all().all():
+            parent = f" (extends {', '.join(profile.extends)})" if profile.extends else ""
+            print(f"{profile.name:<24}{', '.join(profile.modules)}{parent}")
+        return 0
     if args.command == "targets":
         return targets_command()
     print(f"semarc {SEMARC_VERSION}")
@@ -150,7 +174,7 @@ def check_command(args: argparse.Namespace) -> int:
     database = ir["config"]["database"]["engine"]
     print(f"Project {ir['project']} (target {context.target_profile['target']}, database {database})")
     if ir.get("auth"):
-        print(f"Auth: JWT on model {ir['auth']['model']}")
+        print(f"Auth: {ir['auth']['strategy']} on model {ir['auth']['model']}")
     print("Models: " + ", ".join(model["name"] for model in ir["models"]))
     print("Routes:")
     width = max((len(route["path"]) for route in ir["routes"]), default=10)
@@ -158,7 +182,8 @@ def check_command(args: argparse.Namespace) -> int:
         operation = route["operation"]
         subject = operation.get("model") or ""
         owner = " (owner only)" if operation.get("owner_only") else ""
-        print(f"  {route['method']:<7}{route['path']:<{width + 2}}{route['access']:<11}{operation['kind']} {subject}{owner}".rstrip())
+        roles = " (roles: " + ", ".join(route["roles"]) + ")" if route.get("roles") else ""
+        print(f"  {route['method']:<7}{route['path']:<{width + 2}}{route['access']:<11}{operation['kind']} {subject}{owner}{roles}".rstrip())
 
     report = context.architecture_report
     analysis = context.architecture_analysis_report

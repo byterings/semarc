@@ -72,6 +72,7 @@ class StdlibLoader:
             version=metadata["version"],
             description=metadata["description"],
             source_path=path,
+            runtime=metadata.get("runtime", ""),
             dependencies=dependencies,
             requirements=requirements,
             conflicts=conflicts,
